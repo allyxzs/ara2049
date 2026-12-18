@@ -1,0 +1,25 @@
+{
+  "items": [
+    {
+      "name": "Summarizer",
+      "clarity": 92,
+      "context": 84,
+      "constraints": 78,
+      "examples": 88
+    },
+    {
+      "name": "Code Reviewer",
+      "clarity": 88,
+      "context": 91,
+      "constraints": 83,
+      "examples": 76
+    },
+    {
+      "name": "Translator",
+      "clarity": 85,
+      "context": 72,
+      "constraints": 94,
+      "examples": 69
+    }
+  ]
+}
