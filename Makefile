@@ -10,7 +10,7 @@ grafico:
 serve:
 	./bin/ara2049 serve
 assets:
-	python3 tools/make_assets.py
+	python3 tools/capture.py
 check: test
 	./bin/ara2049 grafico /tmp/ara2049-grafico-check.svg
 	diff assets/grafico.svg /tmp/ara2049-grafico-check.svg

@@ -5,3 +5,7 @@ dist/
 bin/.ara*-bin
 *.pyc
 .DS_Store
+
+/report.json
+/report.md
+/.ara2049/

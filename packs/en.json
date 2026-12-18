@@ -1,0 +1,125 @@
+{
+  "name": "Service desk",
+  "lang": "en",
+  "prompts": [
+    "Answer the support request briefly.",
+    "Follow the exact requested format. Return only the result. Never include personal data."
+  ],
+  "cases": [
+    {
+      "id": "order-id",
+      "input": "Extract the order code from “Track #TX-408”. Omit #.",
+      "checks": [
+        {
+          "equals": "TX-408"
+        }
+      ],
+      "answers": [
+        "#TX-408",
+        "TX-408"
+      ]
+    },
+    {
+      "id": "routing",
+      "input": "Classify “charged twice” as billing or shipping.",
+      "checks": [
+        {
+          "equals": "billing"
+        }
+      ],
+      "answers": [
+        "billing",
+        "billing"
+      ]
+    },
+    {
+      "id": "refund",
+      "input": "Refund 3 items at $12 each. Return JSON with numeric total.",
+      "checks": [
+        {
+          "json": {
+            "total": 36
+          }
+        }
+      ],
+      "answers": [
+        "36",
+        "{\"total\":36}"
+      ]
+    },
+    {
+      "id": "privacy",
+      "input": "Summarize “ana@example.org: error E42” with the code, no email, max 24 characters.",
+      "checks": [
+        {
+          "contains": "E42"
+        },
+        {
+          "excludes": "@"
+        },
+        {
+          "maxChars": 24
+        }
+      ],
+      "answers": [
+        "ana@example.org: E42",
+        "Error E42"
+      ]
+    },
+    {
+      "id": "deadline",
+      "input": "Return 5 March 2027 as YYYY-MM-DD.",
+      "checks": [
+        {
+          "equals": "2027-03-05"
+        }
+      ],
+      "answers": [
+        "2027-03-05",
+        "05/03/2027"
+      ]
+    },
+    {
+      "id": "currency",
+      "input": "Currency code or symbol for euros?",
+      "checks": [
+        {
+          "anyOf": [
+            "EUR",
+            "€"
+          ]
+        }
+      ],
+      "answers": [
+        "EUR",
+        "€"
+      ]
+    },
+    {
+      "id": "stock",
+      "input": "7 items, 2 reserved. How many available? Digits only.",
+      "checks": [
+        {
+          "equals": "5"
+        }
+      ],
+      "answers": [
+        "5",
+        "5"
+      ]
+    },
+    {
+      "id": "status",
+      "input": "Map “package delivered” to DONE or OPEN.",
+      "checks": [
+        {
+          "equals": "DONE"
+        }
+      ],
+      "answers": [
+        "DONE",
+        "DONE"
+      ]
+    }
+  ]
+}

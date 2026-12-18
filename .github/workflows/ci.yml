@@ -16,3 +16,5 @@ jobs:
           ./bin/ara2049 score exemplo/items.json
           ./bin/ara2049 grafico /tmp/ara2049-grafico.svg
           diff assets/grafico.svg /tmp/ara2049-grafico.svg
+      - name: Prompt regression gate
+        run: ./bin/ara2049 run --pack exemplo/ci.json --strict --no-save --json /tmp/report.json

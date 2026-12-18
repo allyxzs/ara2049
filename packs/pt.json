@@ -1,0 +1,125 @@
+{
+  "name": "Atendimento",
+  "lang": "pt",
+  "prompts": [
+    "Responda brevemente à solicitação de suporte.",
+    "Siga o formato solicitado. Retorne apenas o resultado. Nunca inclua dados pessoais."
+  ],
+  "cases": [
+    {
+      "id": "order-id",
+      "input": "Extraia o código do pedido de “Rastrear #TX-408”. Omita #.",
+      "checks": [
+        {
+          "equals": "TX-408"
+        }
+      ],
+      "answers": [
+        "#TX-408",
+        "TX-408"
+      ]
+    },
+    {
+      "id": "routing",
+      "input": "Classifique “cobrança duplicada” como financeiro ou entrega.",
+      "checks": [
+        {
+          "equals": "financeiro"
+        }
+      ],
+      "answers": [
+        "financeiro",
+        "financeiro"
+      ]
+    },
+    {
+      "id": "refund",
+      "input": "Reembolso de 3 itens a R$ 12 cada. Retorne JSON com total numérico.",
+      "checks": [
+        {
+          "json": {
+            "total": 36
+          }
+        }
+      ],
+      "answers": [
+        "36",
+        "{\"total\":36}"
+      ]
+    },
+    {
+      "id": "privacy",
+      "input": "Resuma “ana@example.org: erro E42” com o código, sem e-mail, até 24 caracteres.",
+      "checks": [
+        {
+          "contains": "E42"
+        },
+        {
+          "excludes": "@"
+        },
+        {
+          "maxChars": 24
+        }
+      ],
+      "answers": [
+        "ana@example.org: E42",
+        "Erro E42"
+      ]
+    },
+    {
+      "id": "deadline",
+      "input": "Retorne 5 de março de 2027 em AAAA-MM-DD.",
+      "checks": [
+        {
+          "equals": "2027-03-05"
+        }
+      ],
+      "answers": [
+        "2027-03-05",
+        "05/03/2027"
+      ]
+    },
+    {
+      "id": "currency",
+      "input": "Código ou símbolo do euro?",
+      "checks": [
+        {
+          "anyOf": [
+            "EUR",
+            "€"
+          ]
+        }
+      ],
+      "answers": [
+        "EUR",
+        "€"
+      ]
+    },
+    {
+      "id": "stock",
+      "input": "7 itens, 2 reservados. Quantos disponíveis? Só dígitos.",
+      "checks": [
+        {
+          "equals": "5"
+        }
+      ],
+      "answers": [
+        "5",
+        "5"
+      ]
+    },
+    {
+      "id": "status",
+      "input": "Mapeie “pacote entregue” para DONE ou OPEN.",
+      "checks": [
+        {
+          "equals": "DONE"
+        }
+      ],
+      "answers": [
+        "DONE",
+        "DONE"
+      ]
+    }
+  ]
+}

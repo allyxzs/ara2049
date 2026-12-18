@@ -1,0 +1,13 @@
+{
+  "name": "Support / corrected date",
+  "lang": "en",
+  "prompts": ["Format the date.", "Return only an ISO date (YYYY-MM-DD)."],
+  "cases": [
+    {
+      "id": "deadline",
+      "input": "5 March 2027",
+      "answers": ["05/03/2027", "2027-03-05"],
+      "checks": [{"equals": "2027-03-05"}]
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ARA 2049 · Prompt Lab</title>
+    <link rel="icon" href="/logo.svg" />
+    <link rel="stylesheet" href="/lab.css" />
+    <script defer src="/lab.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <img width="38" height="38" src="/logo.svg" alt="" /><strong
+          >ARA 2049</strong
+        ><small>v1.1</small>
+        <a href="/cards" data-t="cards"></a>
+        <button id="history" data-t="history"></button>
+        <div id="langs">
+          <button data-lang="en">EN</button><button data-lang="pt">PT</button
+          ><button data-lang="es">ES</button>
+        </div>
+      </nav>
+    </header>
+    <main>
+      <div class="heading">
+        <div>
+          <small>01 / PROMPT LAB</small>
+          <h1 data-t="title"></h1>
+        </div>
+        <span class="online">● 127.0.0.1</span>
+      </div>
+      <div class="layout">
+        <form id="setup">
+          <fieldset>
+            <h2 data-t="setup"></h2>
+            <label
+              ><span data-t="pack"></span
+              ><select id="pack">
+                <option value="en">EN · Service desk</option>
+                <option value="pt">PT · Atendimento</option>
+                <option value="es">ES · Atención al cliente</option>
+              </select></label
+            >
+            <div class="pair">
+              <label class="file"
+                ><span data-t="import"></span
+                ><input type="file" id="file" accept=".json" /></label
+              ><button type="button" id="download" data-t="template"></button>
+            </div>
+            <label
+              ><span data-t="mode"></span
+              ><select id="mode">
+                <option value="replay" data-t="replay"></option>
+                <option value="ollama">Ollama · localhost</option>
+              </select></label
+            >
+            <input
+              id="model"
+              aria-label="Ollama model"
+              placeholder="qwen2.5:3b"
+              hidden
+            />
+            <label
+              ><span data-t="base"></span><textarea id="a" required></textarea>
+            </label>
+            <label
+              ><span data-t="next"></span><textarea id="b" required></textarea>
+            </label>
+            <p id="notice"></p>
+            <label class="save"
+              ><input type="checkbox" checked id="save" /><span
+                data-t="save"
+              ></span
+            ></label>
+            <button id="run" type="submit"></button>
+          </fieldset>
+        </form>
+        <section>
+          <div id="error" role="alert"></div>
+          <div id="scope">
+            <div class="line">
+              <small id="source"></small><span id="tag"></span>
+            </div>
+            <div id="stats"></div>
+            <div id="trace"></div>
+          </div>
+          <div class="line">
+            <h2 data-t="results"></h2>
+            <button id="export">↓ JSON</button>
+          </div>
+          <div id="filters"></div>
+          <div id="rows"></div>
+        </section>
+      </div>
+    </main>
+    <dialog>
+      <div class="line">
+        <h2 data-t="history"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="runs"></div>
+    </dialog>
+  </body>
+</html>

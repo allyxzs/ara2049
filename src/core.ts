@@ -1,7 +1,7 @@
 // core.ts — ARA 2049 Prompt Engineering Lab: pure scoring core, zero dependencies.
 export const AGENT = "ara2049";
 export const PORT = 20490;
-export const VERSION = "1.0.0";
+export const VERSION = "1.1.0";
 export const METRICS = [{"key": "clarity", "weight": 0.3, "invert": false}, {"key": "context", "weight": 0.25, "invert": false}, {"key": "constraints", "weight": 0.2, "invert": false}, {"key": "examples", "weight": 0.25, "invert": false}] as const;
 export const DEMO = [
   {

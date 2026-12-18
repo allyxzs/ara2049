@@ -1,79 +1,87 @@
-# ARA 2049 · Laboratorio de Ingeniería de Prompts
+# ARA 2049 · Prompt Lab 1.1
 
-[English](README.md) · [Português](README.pt-BR.md)
+[English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-![demo](assets/demo.gif)
+<img src="assets/logo.svg" width="80" alt="ARA 2049">
 
-<img src="assets/logo.svg" width="96" alt="logo">
+**¿Una puntuación mejor puede ocultar una regresión?**
 
-**Apila las tarjetas, afila el prompt.**
+Tres mejoras y un nuevo fallo. B supera siete de las ocho tareas de atención al cliente, pero cambia una fecha ISO a `05/03/2027`. Abre la regresión para ver ambas respuestas y la regla que falló.
 
-Un agente ARA local-first. Se ejecuta solo en tu máquina, con cero dependencias y sin red externa.
+![ARA 2049 · A/B](assets/run-es.gif)
 
-## Qué hace
+## Primer experimento
 
-Puntúa patrones de prompt antes de ejecutarlos: claridad, contexto, restricciones y ejemplos convierten un borrador en una tarjeta de laboratorio comparable.
+Node.js ≥ 22.18 · TypeScript · MIT · Sin dependencias de ejecución
 
-## Cómo funciona la puntuación
+```sh
+node src/main.ts serve
+```
 
-Cada elemento recibe 0–100 como media ponderada de sus cuatro métricas (las invertidas cuentan como `100 − valor`). Bandas: ≥80 excelente, ≥65 bueno, ≥50 atención, por debajo crítico. Toda métrica con valor efectivo bajo 40 se marca.
+Abre [127.0.0.1:20490](http://127.0.0.1:20490). Elige el idioma de la interfaz y el paquete de entradas. Ejecuta, filtra los cambios, abre un caso y descarga el JSON. Cada señal indica éxito (alto) o fallo (bajo) por número de caso. La vista previa inicial no guarda el historial.
 
-Claridad 30%, Contexto 25%, Restricciones 20%, Ejemplos 25%.
+![Prompt Lab](assets/lab-es.png)
 
-## Demo (determinista, sin conexión)
+## Replay y Ollama
 
-`./bin/ara2049 demo` — fixed fictional data, same output every run:
+**Replay** evalúa dos respuestas guardadas por caso. Los 24 ejemplos en [inglés](packs/en.json), [portugués](packs/pt.json) y [español](packs/es.json) usan datos sintéticos. Cubren extracción, clasificación, reembolsos, privacidad, fechas, monedas, inventario y entrega. Cambiar solo el texto del prompt no cambia el resultado del replay.
 
-| Tarjetas de prompt | Claridad | Contexto | Restricciones | Ejemplos | Score | Band |
-|---|---|---|---|---|---|---|
-| Summarizer | 92 | 84 | 78 | 88 | **86.2** | Excelente |
-| Code Reviewer | 88 | 91 | 83 | 76 | **84.8** | Excelente |
-| Translator | 85 | 72 | 94 | 69 | **79.6** | Bueno |
-| Brainstormer | 74 | 58 | 41 | 63 | **60.7** | Atención |
-| Data Extractor | 90 | 86 | 95 | 92 | **90.5** | Excelente |
-| Story Coach | 81 | 77 | 52 | 84 | **75.0** | Bueno |
+**Ollama** genera respuestas nuevas. Inicia Ollama con la nube desactivada y un modelo local instalado. Selecciona Ollama, indica el modelo y edita A y B. El adaptador envía cada prompt seguido de dos saltos de línea y la entrada a `127.0.0.1:11434/api/generate` en secuencia. Temperatura 0, semilla 42 y límite de 120 s por llamada. Los resultados pueden variar según el modelo y el equipo.
 
-## Captura de pantalla
+```sh
+./bin/ara2049 run --pack es --json report.json --md report.md
+./bin/ara2049 history
+./bin/ara2049 run --pack es --model qwen2.5:3b --no-save
+```
 
-![print](assets/print.png)
+![A/B · deadline](assets/diff-es.png)
 
-## Gráfico
+## CI/CD
 
-![grafico](assets/grafico.svg)
+```sh
+npm test
+./bin/ara2049 run --pack exemplo/ci.json --strict --no-save --json report.json
+```
 
-## Cómo ejecutarlo
+El código **0** indica éxito, **1** señala cualquier transición de éxito a fallo y **2** indica un error de configuración o ejecución. Con `--strict`, cualquier fallo en B devuelve 1. Las demos integradas devuelven 1 a propósito. El [ejemplo de CI](exemplo/ci.json) pasa. Sustituye las respuestas por las salidas reales de ambas versiones en tu pipeline o usa un modelo local.
+
+## Tu propio paquete
+
+Descarga un paquete, edítalo e importa el JSON. Usa identificadores únicos y dos respuestas en orden A/B. Todas las reglas deben cumplirse. El texto distingue mayúsculas y espacios. JSON compara valores y omite el orden de las claves del objeto. `maxChars` cuenta puntos de código Unicode. Las reglas solo miden requisitos explícitos.
+
+```json
+{
+  "name": "Currency",
+  "lang": "es",
+  "prompts": ["Currency?", "Return only the currency code or symbol."],
+  "cases": [{
+    "id": "euro",
+    "input": "Euro",
+    "answers": ["Euro (EUR)", "€"],
+    "checks": [{"anyOf":["€","EUR"]}, {"maxChars":3}]
+  }]
+}
+```
+
+`equals` · `anyOf` · `contains` · `excludes` · `maxChars` · `json`
+
+## Historial y privacidad
+
+El servidor solo escucha en la máquina local. Sin cuentas ni telemetría. La CLI y la interfaz muestran las últimas 30 ejecuciones guardadas. Los informes completos quedan en texto plano en `~/.ara2049/runs` (configurable con `ARA2049_HOME`) hasta que elimines los archivos. Desactiva el guardado o usa `--no-save` para datos sensibles. Las exportaciones y los registros pueden contener entradas y respuestas. Revísalos antes de compartir.
+
+## API · v1.1
+
+- `GET /api/pack?lang=es` → `{pack, preview}`
+- `POST /api/run` · `application/json` → `{"pack": …, "save": false}` · `model` (Ollama)
+- `GET /api/history` → JSON
+- v1.0 · [Cards](http://127.0.0.1:20490/cards) · `GET /api/health` · `GET /api/demo` · `POST /api/score` → `{"items":[…]}`
+
+La puntuación manual original pondera claridad (30%), contexto (25%), restricciones (20%) y ejemplos (25%). Se mantiene separada de la validación de respuestas.
 
 ```sh
 ./bin/ara2049 demo
 ./bin/ara2049 score exemplo/items.json
-./bin/ara2049 grafico assets/grafico.svg
-./bin/ara2049 serve          # http://127.0.0.1:20490
-./bin/ara2049 --version
+./bin/ara2049 grafico chart.svg
 ```
 
-The web interface is trilingual (EN/PT/ES) with a visible selector; English is
-the default and your choice is saved in `localStorage`.
-
-## API
-
-- `GET /api/health` → `{"ok":true,"agente":"ara2049","porta":20490}`
-- `GET /api/demo` → scored demo items as JSON
-- `POST /api/score` with `{"items":[{"name":"…", …metrics 0–100}]}` → scored result
-
-## Pruebas
-
-```sh
-make check   # tests (incl. EN/PT/ES i18n) + deterministic chart diff + demo + example
-```
-
-## Privacidad
-
-El servidor escucha solo en `127.0.0.1`. Sin cuenta, sin telemetría, sin CDN, sin solicitudes externas: tus entradas nunca salen de esta máquina.
-
-## Límites honestos
-
-Límites honestos: las puntuaciones son heurísticas de tus valoraciones, no mediciones de un modelo. Este laboratorio no llama a ningún servicio de IA; prueba los prompts en tu propio sistema. Las tarjetas de la demo son ficticias.
-
-## Licencia
-
-MIT © 2026 allyxzs — see [LICENSE](LICENSE).
+[Cómo contribuir](CONTRIBUTING.md) · [Novedades](CHANGELOG.md) · [MIT](LICENSE) · [allyxzs](https://github.com/allyxzs)

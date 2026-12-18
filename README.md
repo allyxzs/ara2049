@@ -1,79 +1,87 @@
-# ARA 2049 · Prompt Engineering Lab
+# ARA 2049 · Prompt Lab 1.1
 
-[Português](README.pt-BR.md) · [Español](README.es.md)
+[English](README.md) · [Português](README.pt-BR.md) · [Español](README.es.md)
 
-![demo](assets/demo.gif)
+<img src="assets/logo.svg" width="80" alt="ARA 2049">
 
-<img src="assets/logo.svg" width="96" alt="logo">
+**Can a better score hide a broken prompt?**
 
-**Stack the cards, sharpen the prompt.**
+Three fixes, one new failure. B passes seven of eight support tasks but changes an ISO date to `05/03/2027`. Open the regression to see both answers and the exact check that failed.
 
-A local-first ARA agent. It runs only on your machine, with zero dependencies and no external network.
+![ARA 2049 · A/B](assets/run-en.gif)
 
-## What it does
+## First experiment
 
-Score prompt patterns before you run them: clarity, context, constraints and examples turn a draft prompt into a comparable lab card.
+Node.js ≥ 22.18 · TypeScript · MIT · Zero runtime dependencies
 
-## How scoring works
+```sh
+node src/main.ts serve
+```
 
-Each item is scored 0–100 as a weighted mean of its four metrics (inverted metrics count as `100 − value`). Bands: ≥80 excellent, ≥65 good, ≥50 watch, below that critical. Any metric whose effective value is under 40 is flagged.
+Visit [127.0.0.1:20490](http://127.0.0.1:20490). Select a language for the interface and a pack for the inputs. Run the experiment, filter changes, expand a case and download JSON. Each signal shows pass (high) or fail (low) by case number. The initial preview does not write history.
 
-Clarity 30%, Context 25%, Constraints 20%, Examples 25%.
+![Prompt Lab](assets/lab-en.png)
 
-## Demo (deterministic, offline)
+## Replay & Ollama
 
-`./bin/ara2049 demo` — fixed fictional data, same output every run:
+**Replay** checks two saved answers per case. The 24 examples in [English](packs/en.json), [Portuguese](packs/pt.json) and [Spanish](packs/es.json) use synthetic support data. They cover extraction, routing, refunds, privacy, dates, currencies, inventory and delivery. Changing only prompt text cannot change a replay result.
 
-| Prompt cards | Clarity | Context | Constraints | Examples | Score | Band |
-|---|---|---|---|---|---|---|
-| Summarizer | 92 | 84 | 78 | 88 | **86.2** | Excellent |
-| Code Reviewer | 88 | 91 | 83 | 76 | **84.8** | Excellent |
-| Translator | 85 | 72 | 94 | 69 | **79.6** | Good |
-| Brainstormer | 74 | 58 | 41 | 63 | **60.7** | Watch |
-| Data Extractor | 90 | 86 | 95 | 92 | **90.5** | Excellent |
-| Story Coach | 81 | 77 | 52 | 84 | **75.0** | Good |
+**Ollama** generates fresh answers. Start Ollama with cloud features disabled and an installed local model. Select Ollama, enter its name and edit A and B. The adapter sends each prompt followed by two newlines and the input to `127.0.0.1:11434/api/generate` sequentially. Temperature 0, seed 42, timeout 120 s per call. Results can vary by model and hardware.
 
-## Screenshot
+```sh
+./bin/ara2049 run --pack en --json report.json --md report.md
+./bin/ara2049 history
+./bin/ara2049 run --pack en --model qwen2.5:3b --no-save
+```
 
-![print](assets/print.png)
+![A/B · deadline](assets/diff-en.png)
 
-## Chart
+## CI/CD
 
-![grafico](assets/grafico.svg)
+```sh
+npm test
+./bin/ara2049 run --pack exemplo/ci.json --strict --no-save --json report.json
+```
 
-## Run it
+Exit **0** passes, **1** signals any pass → fail transition, **2** indicates a configuration or runtime error. With `--strict`, any B failure returns 1. The built-in demos deliberately exit 1. The [CI example](exemplo/ci.json) passes. Replace its answers with actual outputs from both versions in your pipeline or run with a local model.
+
+## Your own pack
+
+Download a pack, edit it and import the JSON. Use unique IDs and two answers in A/B order. Every check must pass. Text checks preserve case and whitespace. JSON compares parsed values, ignoring object key order. `maxChars` counts Unicode code points. These checks measure explicit requirements only.
+
+```json
+{
+  "name": "Currency",
+  "lang": "en",
+  "prompts": ["Currency?", "Return only the currency code or symbol."],
+  "cases": [{
+    "id": "euro",
+    "input": "Euro",
+    "answers": ["Euro (EUR)", "€"],
+    "checks": [{"anyOf":["€","EUR"]}, {"maxChars":3}]
+  }]
+}
+```
+
+`equals` · `anyOf` · `contains` · `excludes` · `maxChars` · `json`
+
+## History & privacy
+
+The server listens on loopback. No accounts or telemetry. The CLI and UI show the last 30 saved runs. Full reports remain as plaintext in `~/.ara2049/runs` (override with `ARA2049_HOME`) until you remove the files. Disable saving or use `--no-save` for sensitive experiments. Exports and terminal logs may contain inputs and outputs. Review before sharing.
+
+## API · v1.1
+
+- `GET /api/pack?lang=en` → `{pack, preview}`
+- `POST /api/run` · `application/json` → `{"pack": …, "save": false}` · `model` (Ollama)
+- `GET /api/history` → JSON
+- v1.0 · [Cards](http://127.0.0.1:20490/cards) · `GET /api/health` · `GET /api/demo` · `POST /api/score` → `{"items":[…]}`
+
+The original manual score uses clarity (30%), context (25%), constraints (20%) and examples (25%). It stays separate from response validation.
 
 ```sh
 ./bin/ara2049 demo
 ./bin/ara2049 score exemplo/items.json
-./bin/ara2049 grafico assets/grafico.svg
-./bin/ara2049 serve          # http://127.0.0.1:20490
-./bin/ara2049 --version
+./bin/ara2049 grafico chart.svg
 ```
 
-The web interface is trilingual (EN/PT/ES) with a visible selector; English is
-the default and your choice is saved in `localStorage`.
-
-## API
-
-- `GET /api/health` → `{"ok":true,"agente":"ara2049","porta":20490}`
-- `GET /api/demo` → scored demo items as JSON
-- `POST /api/score` with `{"items":[{"name":"…", …metrics 0–100}]}` → scored result
-
-## Tests
-
-```sh
-make check   # tests (incl. EN/PT/ES i18n) + deterministic chart diff + demo + example
-```
-
-## Privacy
-
-The server binds only to `127.0.0.1`. No account, no telemetry, no CDN, no external requests: your inputs never leave this machine.
-
-## Honest limits
-
-Honest limits: prompt scores are heuristics from your ratings, not measurements from a model. This lab calls no AI service; test prompts on your own system. Demo cards are fictional.
-
-## License
-
-MIT © 2026 allyxzs — see [LICENSE](LICENSE).
+[Contribute](CONTRIBUTING.md) · [Changes](CHANGELOG.md) · [MIT](LICENSE) · [allyxzs](https://github.com/allyxzs)
