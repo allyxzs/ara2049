@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340">
+<rect width="760" height="340" fill="#07090f"/>
+<text x="24" y="34" font-size="20" font-weight="bold" fill="#f3f6fb">ARA 2049 · Prompt Engineering Lab — demo scores</text>
+<text x="24" y="72" font-size="15" fill="#e5ebf5">Summarizer</text><rect x="230" y="56" width="440" height="20" rx="6" fill="#1c2436"/><rect x="230" y="56" width="379" height="20" rx="6" fill="#818cf8"/><text x="682" y="72" font-size="15" font-weight="bold" fill="#818cf8">86.2</text>
+<text x="24" y="116" font-size="15" fill="#e5ebf5">Code Reviewer</text><rect x="230" y="100" width="440" height="20" rx="6" fill="#1c2436"/><rect x="230" y="100" width="373" height="20" rx="6" fill="#818cf8"/><text x="682" y="116" font-size="15" font-weight="bold" fill="#818cf8">84.8</text>
+<text x="24" y="160" font-size="15" fill="#e5ebf5">Translator</text><rect x="230" y="144" width="440" height="20" rx="6" fill="#1c2436"/><rect x="230" y="144" width="350" height="20" rx="6" fill="#818cf8"/><text x="682" y="160" font-size="15" font-weight="bold" fill="#818cf8">79.6</text>
+<text x="24" y="204" font-size="15" fill="#e5ebf5">Brainstormer</text><rect x="230" y="188" width="440" height="20" rx="6" fill="#1c2436"/><rect x="230" y="188" width="267" height="20" rx="6" fill="#818cf8"/><text x="682" y="204" font-size="15" font-weight="bold" fill="#818cf8">60.7</text>
+<text x="24" y="248" font-size="15" fill="#e5ebf5">Data Extractor</text><rect x="230" y="232" width="440" height="20" rx="6" fill="#1c2436"/><rect x="230" y="232" width="398" height="20" rx="6" fill="#818cf8"/><text x="682" y="248" font-size="15" font-weight="bold" fill="#818cf8">90.5</text>
+<text x="24" y="292" font-size="15" fill="#e5ebf5">Story Coach</text><rect x="230" y="276" width="440" height="20" rx="6" fill="#1c2436"/><rect x="230" y="276" width="330" height="20" rx="6" fill="#818cf8"/><text x="682" y="292" font-size="15" font-weight="bold" fill="#818cf8">74.9</text>
+</svg>
